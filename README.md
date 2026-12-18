@@ -42,6 +42,10 @@ Check the [demo](https://chiri.the3ash.com/) for more details.
 
 &emsp;[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start) [![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/new)
 
+## Deploy to GitHub Pages
+
+This site is configured for `https://whskymtn.github.io/`. Push it to a repository named `whskymtn.github.io` under the `whskymtn` account, then set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Each push to `main` will build and deploy `dist/` using `.github/workflows/deploy-pages.yml`.
+
 ## Commands
 
 - `pnpm new <title>` - Create a new post (use `_title` for drafts)

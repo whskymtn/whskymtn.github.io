@@ -6,6 +6,8 @@ pubDate: '2025-05-12'
 import Callout from '@/components/examples/Callout.astro'
 import CounterButton from '@/components/examples/CounterButton.astro'
 import Tag from '@/components/examples/Tag.astro'
+import ImageWithText from '@/components/examples/ImageWithText.astro'
+import ImageGrid from '@/components/examples/ImageGrid.astro'
 
 MDX combines Markdown with embedded JavaScript and JSX, making it easy to build interactive content. Below are some examples.
 
@@ -22,6 +24,20 @@ MDX combines Markdown with embedded JavaScript and JSX, making it easy to build 
 ## Tag
 
 <Tag />
+
+## Image with text
+
+<ImageWithText src="/images/3dprint.webp" position="left" alt="3D printed object">
+  This text appears beside the image. Use `position="left"` or `position="right"`.
+</ImageWithText>
+
+## Image grid
+
+<ImageGrid images={[
+  { src: '/images/neotropolis.webp', alt: 'Neotropolis' },
+  { src: '/images/magiccastle.webp', alt: 'Magic Castle' },
+  { src: '/images/rosefloat.webp', alt: 'Rose Float' }
+]} />
 
 ---
 

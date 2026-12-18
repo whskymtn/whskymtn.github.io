@@ -1,0 +1,110 @@
+---
+import type { ImageMetadata } from 'astro'
+import { resolvePostImage } from '@/utils/resolve-post-image'
+
+interface Props {
+  src: string | ImageMetadata
+  alt?: string
+  position?: 'left' | 'right'
+  width?: 'small' | 'medium' | 'large'
+}
+
+const {
+  src,
+  alt = '',
+  position = 'right',
+  width = 'medium'
+} = Astro.props as Props
+
+const resolvedSrc = await resolvePostImage(src)
+---
+
+<div class:list={['image-with-text', `image-with-text--${position}`, `image-with-text--${width}`]}>
+  <div class="image-with-text__image">
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      data-preview="true"
+      class="img-placeholder"
+    />
+  </div>
+  <div class="image-with-text__text">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .image-with-text {
+    display: grid;
+    align-items: start;
+    gap: 1.5rem;
+    margin: 2em 0;
+  }
+
+  .image-with-text--small {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .image-with-text--medium {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .image-with-text--large {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  .image-with-text--right .image-with-text__text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .image-with-text--right .image-with-text__image {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .image-with-text--left .image-with-text__text {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .image-with-text--left .image-with-text__image {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .image-with-text :global(.image-with-text__image img) {
+    width: 100%;
+    margin: 0;
+  }
+
+  .image-with-text :global(.image-with-text__text > :first-child) {
+    margin-top: 0;
+  }
+
+  .image-with-text :global(.image-with-text__text > :last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 768px) {
+    .image-with-text {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .image-with-text--right .image-with-text__text,
+    .image-with-text--right .image-with-text__image,
+    .image-with-text--left .image-with-text__text,
+    .image-with-text--left .image-with-text__image {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .image-with-text--right .image-with-text__text,
+    .image-with-text--left .image-with-text__text {
+      grid-row: 2;
+    }
+  }
+</style>

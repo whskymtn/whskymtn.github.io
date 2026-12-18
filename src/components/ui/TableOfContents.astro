@@ -1,16 +1,14 @@
 ---
-import { themeConfig } from '@/config'
 import type { TOCProps } from '@/types'
 
-const { toc = [] }: TOCProps = Astro.props
+const { toc = [], title } = Astro.props as TOCProps
 ---
 
 <div class="toc-container" id="toc">
   <nav class="toc-nav">
     <ul class="toc-list" id="toc-list">
-      <!-- Back to top link -->
       <li class="toc-item toc-level-0">
-        <a href="#" class="toc-link toc-title" title="Back to top" data-text="Back to top"> Back to top </a>
+        <a href="#" class="toc-link toc-title" title={title} data-text={title}>{title}</a>
       </li>
 
       <!-- TOC items -->
@@ -27,14 +25,7 @@ const { toc = [] }: TOCProps = Astro.props
   </nav>
 </div>
 
-<script
-  is:inline
-  define:vars={{
-    contentWidth: themeConfig.general.contentWidth,
-    centeredLayout: themeConfig.general.centeredLayout,
-    toc: themeConfig.post.toc
-  }}
->
+<script is:inline>
   ;(function () {
     if (window.__tocController?.destroy) {
       window.__tocController.destroy()
@@ -93,29 +84,15 @@ const { toc = [] }: TOCProps = Astro.props
       }
     }
 
-    // Adjust TOC position
+    // Keep the TOC in the sidebar flow and only hide it when there are no headings.
     function adjustPosition() {
-      if (!state.container || !centeredLayout || !state.hasContent) {
+      if (!state.container || !state.hasContent) {
         if (state.container) state.container.style.display = 'none'
         return
       }
 
-      const pageWidth = window.innerWidth
-      const contentWidthValue = Math.max(parseFloat(contentWidth), 25)
-      const margin = (pageWidth - contentWidthValue * 16) / 2
-      const baseMinSpace = 11 * 16 // Base minimum space needed
-      const minSpace = toc ? baseMinSpace + 52 : baseMinSpace + 12
-
-      if (margin >= minSpace) {
-        state.container.style.display = 'block'
-        state.container.classList.add('fixed-position')
-        const leftPosition = toc ? margin - 176 - 40 : margin - 176
-        state.container.style.left = `${leftPosition}px`
-      } else {
-        state.container.style.display = 'none'
-        state.container.classList.remove('fixed-position')
-        state.container.style.left = ''
-      }
+      state.container.style.display = 'block'
+      state.container.classList.remove('fixed-position')
     }
 
     // Handle click events
@@ -171,6 +148,12 @@ const { toc = [] }: TOCProps = Astro.props
 
       if (window.pageYOffset < 16 || state.headingList[0].getBoundingClientRect().top > activeOffset) {
         setActive(null)
+        return
+      }
+
+      const scrollElement = document.scrollingElement || document.documentElement
+      if (window.innerHeight + window.pageYOffset >= scrollElement.scrollHeight - 2) {
+        setActive(state.headingList[state.headingList.length - 1].id)
         return
       }
 
@@ -300,22 +283,12 @@ const { toc = [] }: TOCProps = Astro.props
 
 <style is:inline>
   .toc-container {
-    width: 12rem;
+    width: 100%;
     position: relative;
     left: -0.175em;
-    opacity: 0;
-    transition: opacity 0.2s ease-out;
-    display: none;
-  }
-
-  .toc-container.fixed-position {
     opacity: 1;
-    position: fixed;
-    top: 12rem;
-    margin-top: 0;
-    padding-left: 1rem;
-    z-index: 10;
-    left: auto;
+    transition: opacity 0.2s ease-out;
+    display: block;
   }
 
   .toc-nav {
@@ -345,63 +318,56 @@ const { toc = [] }: TOCProps = Astro.props
     display: none;
   }
 
+  .toc-list:hover .toc-link {
+    opacity: 0.65;
+  }
+
+  .toc-list:hover .toc-link:hover,
+  .toc-link.active {
+    opacity: 1;
+  }
+
   .toc-link {
     display: block;
-    color: transparent;
+    color: var(--text-primary);
     text-decoration: none;
     position: relative;
-    padding-left: 0;
+    box-sizing: border-box;
     height: 1.125rem;
     width: 100%;
     min-height: 1rem;
-    font-size: 0;
+    font-size: var(--font-size-s);
     line-height: 1.125rem;
-    text-indent: 2rem;
+    text-indent: 0;
+    padding-left: 2rem;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     transition:
       color 0.2s ease-out,
       font-size 0.2s ease-out,
-      text-indent 0.2s ease-out;
+      padding-left 0.2s ease-out;
     cursor: pointer;
   }
 
-  .toc-link::after {
-    content: attr(data-text);
-    position: absolute;
-    left: -0.5rem;
-    top: 0;
-    font-family: var(--sans);
-    font-size: var(--font-size-s);
-    letter-spacing: var(--spacing-m);
-    line-height: 1.125rem;
-    color: var(--text-primary);
-    opacity: 0;
-    transition:
-      opacity 0.2s ease-out,
-      left 0.2s ease-out;
-    pointer-events: none;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    max-width: 100%;
+  .toc-level-0 .toc-link {
+    --toc-indicator-width: 1.75rem;
+    --toc-indicator-resting-width: 1.75rem;
   }
 
-  .toc-link:hover::after {
-    opacity: 1;
-    left: -0.75rem;
+  .toc-level-1 .toc-link {
+    --toc-indicator-width: 1.3rem;
+    --toc-indicator-resting-width: 0.65rem;
   }
 
-  .toc-level-0 .toc-link:hover::after {
-    opacity: 0;
+  .toc-level-2 .toc-link {
+    --toc-indicator-width: 0.9rem;
+    --toc-indicator-resting-width: 0.45rem;
   }
 
-  .toc-level-1 .toc-link:hover::before,
-  .toc-level-2 .toc-link:hover::before,
-  .toc-level-3 .toc-link:hover::before {
-    width: 0.75rem;
-    transition: width 0.1s ease-out;
+  .toc-level-3 .toc-link {
+    --toc-indicator-width: 0.5rem;
+    --toc-indicator-resting-width: 0.25rem;
   }
 
   .toc-link.active {
@@ -415,14 +381,29 @@ const { toc = [] }: TOCProps = Astro.props
   .toc-level-3 .toc-link::before {
     content: '';
     position: absolute;
-    left: 0;
+    left: 1.75rem;
     top: 50%;
-    width: 1.75rem;
+    width: var(--toc-indicator-resting-width, 1.75rem);
     height: 1px;
-    background-color: var(--text-tertiary);
-    transform: translateY(-50%);
-    opacity: 0.4;
-    transition: all 0.1s ease-out;
+    background-color: var(--text-secondary);
+    transform: translate(-100%, -50%);
+    opacity: 0.75;
+    transition:
+      width 0.15s ease-out,
+      opacity 0.15s ease-out,
+      background-color 0.15s ease-out;
+  }
+
+  .toc-level-1 .toc-link:hover::before,
+  .toc-level-1 .toc-link:focus-visible::before,
+  .toc-level-1 .toc-link.active::before,
+  .toc-level-2 .toc-link:hover::before,
+  .toc-level-2 .toc-link:focus-visible::before,
+  .toc-level-2 .toc-link.active::before,
+  .toc-level-3 .toc-link:hover::before,
+  .toc-level-3 .toc-link:focus-visible::before,
+  .toc-level-3 .toc-link.active::before {
+    width: var(--toc-indicator-width);
   }
 
   .toc-link:hover::before,

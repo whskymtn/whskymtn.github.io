@@ -3,6 +3,7 @@ import type { TOCItem, ReadingTime, ContentFeatures } from './content.types'
 // TOC component props interface
 export interface TOCProps {
   toc?: TOCItem[]
+  title?: string
 }
 
 // Post layout props interface (generic, not tied to specific data source)

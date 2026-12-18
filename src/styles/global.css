@@ -3,6 +3,7 @@
 
 :root {
   /* Min Content Width */
+  --sidebar-width: 10rem;
   --content-width: 25rem;
 
   /* Typography */

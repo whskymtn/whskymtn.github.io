@@ -1,38 +1,134 @@
 ---
-import FormattedDate from '@/components/widgets/FormattedDate.astro'
 import type { PostListProps } from '@/types'
 import { themeConfig } from '@/config'
 
-const { posts } = Astro.props as PostListProps
+const { posts, mode } = Astro.props as PostListProps
+const defaultPreviewImage = '/images/default.webp'
+const initialPost = posts[0]
 ---
 
-<ul>
-  {
-    posts.map((post) => (
-      <li>
-        <a href={`/${post.id}/`}>
-          <div class={`post-item ${!themeConfig.date.dateOnRight ? 'date-left' : ''}`}>
-            {!themeConfig.date.dateOnRight && (
-              <p class="date font-features">
-                <FormattedDate date={post.data.pubDate} context="list" />
-              </p>
-            )}
-            <p class="title">{post.data.title}</p>
-            {themeConfig.date.dateOnRight && (
-              <div class={themeConfig.general.postListDottedDivider ? 'dotted-divider' : 'divider'} />
-            )}
-            {themeConfig.date.dateOnRight && (
-              <p class="date font-features">
-                <FormattedDate date={post.data.pubDate} context="list" />
-              </p>
-            )}
-          </div>
-        </a>
-      </li>
-    ))
+{
+  mode === 'list' ? (
+  <ul data-post-list>
+    {
+      posts.map((post) => (
+        <li>
+          <a href={`/${post.id}/`} data-preview-image={post.data.image || ''} data-preview-title={post.data.title}>
+            <div class="post-item">
+              <p class="title">{post.data.title}</p>
+              {themeConfig.general.postListDottedDivider ? (
+                <div class="dotted-divider" />
+              ) : (
+                <div class="divider" />
+              )}
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  ) : (
+  <figure
+    class="post-preview"
+    data-post-preview
+    data-default-image={defaultPreviewImage}
+    data-default-title={initialPost?.data.title || ''}
+    aria-live="polite"
+    style={`--preview-width: ${posts.length * 3}rem; --preview-height: ${posts.length * 4}rem`}
+  >
+    <div class="preview-media">
+      <img
+        src={defaultPreviewImage}
+        alt={initialPost?.data.image ? `Preview image for ${initialPost.data.title}` : ''}
+        hidden={!initialPost?.data.image}
+      />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        class={initialPost?.data.image ? 'is-hidden' : ''}
+      >
+        <path d="M4 5.75A1.75 1.75 0 0 1 5.75 4h12.5A1.75 1.75 0 0 1 20 5.75v12.5A1.75 1.75 0 0 1 18.25 20H5.75A1.75 1.75 0 0 1 4 18.25V5.75Z" />
+        <circle cx="9" cy="9" r="1.5" />
+        <path d="m5 17 4.5-4.5 3 3L15 13l4 4" />
+      </svg>
+    </div>
+  </figure>
+  )
+}
+
+<script>
+  const preview = document.querySelector<HTMLElement>('[data-post-preview]')
+  const previewImage = preview?.querySelector<HTMLImageElement>('img')
+  const previewPlaceholder = preview?.querySelector<SVGElement>('svg')
+  const postList = document.querySelector<HTMLUListElement>('[data-post-list]')
+  const links = postList?.querySelectorAll<HTMLAnchorElement>('[data-preview-image]') || []
+  const defaultImage = preview?.dataset.defaultImage || ''
+  const defaultTitle = preview?.dataset.defaultTitle || ''
+  let previewRequest = 0
+
+  const showPlaceholder = (request: number) => {
+    if (!previewImage || !previewPlaceholder) return
+
+    previewImage.classList.add('is-fading')
+    window.setTimeout(() => {
+      if (request !== previewRequest) return
+      previewImage.hidden = true
+      previewPlaceholder.classList.remove('is-hidden')
+    }, 180)
   }
-</ul>
-<div class="placeholder"></div>
+
+  const setPreview = (image: string, title: string) => {
+    if (!previewImage || !previewPlaceholder) return
+
+    const request = ++previewRequest
+
+    if (!image) {
+      showPlaceholder(request)
+      return
+    }
+
+    if (previewImage.getAttribute('src') === image && !previewImage.hidden) {
+      previewImage.alt = `Preview image for ${title}`
+      return
+    }
+
+    const nextImage = new Image()
+    nextImage.onload = () => {
+      if (request !== previewRequest) return
+
+      previewImage.classList.add('is-fading')
+      window.setTimeout(() => {
+        if (request !== previewRequest) return
+
+        previewImage.src = image
+        previewImage.alt = `Preview image for ${title}`
+        previewImage.hidden = false
+        previewPlaceholder.classList.add('is-hidden')
+        requestAnimationFrame(() => previewImage.classList.remove('is-fading'))
+      }, 180)
+    }
+    nextImage.onerror = () => showPlaceholder(request)
+    nextImage.src = image
+  }
+
+  const updatePreview = (link: HTMLAnchorElement) => {
+    setPreview(link.dataset.previewImage || '', link.dataset.previewTitle || '')
+  }
+
+  links.forEach((link) => {
+    link.addEventListener('pointerenter', () => updatePreview(link))
+    link.addEventListener('focus', () => updatePreview(link))
+  })
+
+  postList?.addEventListener('pointerleave', () => setPreview(defaultImage, defaultTitle))
+  postList?.addEventListener('focusout', (event: FocusEvent) => {
+    const nextTarget = event.relatedTarget
+    if (!(nextTarget instanceof Node) || !postList.contains(nextTarget)) {
+      setPreview(defaultImage, defaultTitle)
+    }
+  })
+</script>
 
 <style>
   ul {
@@ -60,57 +156,30 @@ const { posts } = Astro.props as PostListProps
       opacity: 1;
     }
 
-    ul:hover a:hover .divider {
+    ul:hover a:hover .divider,
+    ul:hover a:hover .dotted-divider {
       background-color: var(--text-tertiary);
       opacity: 0.75;
-    }
-    ul:hover a:hover .dotted-divider {
-      color: var(--text-secondary);
-    }
-    ul:hover a:hover .date {
-      color: var(--text-secondary);
-      opacity: 1;
+      transform: scaleX(1);
     }
   }
 
   .post-item {
-    height: 2.75rem;
+    height: 4rem;
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
   }
 
-  .post-item.date-left {
-    justify-content: flex-start;
-  }
-
-  .post-item.date-left .title {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .post-item.date-left .date {
-    margin-right: 0.75rem;
-  }
-
   .title {
     margin: 0;
-    flex-shrink: 1;
+    flex: 0 1 auto;
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .date {
-    margin: 0;
-    color: var(--text-secondary);
-    opacity: 0.75;
-    letter-spacing: var(--spacing-s);
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
 
   .divider {
     flex: 1 1 auto;
@@ -118,6 +187,12 @@ const { posts } = Astro.props as PostListProps
     margin: 0 0.25rem;
     height: 0.5px;
     background-color: var(--border);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition:
+      opacity 0.15s ease-out,
+      transform 0.2s ease-out;
   }
 
   .dotted-divider {
@@ -129,7 +204,24 @@ const { posts } = Astro.props as PostListProps
     height: 1.675rem;
     overflow: hidden;
     color: var(--text-tertiary);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition:
+      opacity 0.15s ease-out,
+      transform 0.2s ease-out;
+  }
+
+  a:focus-visible .divider {
+    background-color: var(--text-secondary);
     opacity: 0.75;
+    transform: scaleX(1);
+  }
+
+  a:focus-visible .dotted-divider {
+    color: var(--text-secondary);
+    opacity: 0.75;
+    transform: scaleX(1);
   }
 
   .dotted-divider::after {
@@ -137,7 +229,65 @@ const { posts } = Astro.props as PostListProps
     pointer-events: none;
   }
 
-  .placeholder {
-    height: 3rem;
+  .post-preview {
+    position: sticky;
+    top: 2rem;
+    width: var(--preview-width);
+    height: var(--preview-height);
+    margin: 0;
+  }
+
+  .preview-media {
+    aspect-ratio: 3 / 4;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--code-bg);
+  }
+
+  .preview-media img,
+  .preview-media svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .preview-media img {
+    object-fit: cover;
+    opacity: 1;
+    transition: opacity 0.18s ease-out;
+  }
+
+  .preview-media img.is-fading {
+    opacity: 0;
+  }
+
+  .preview-media svg {
+    max-width: 4rem;
+    max-height: 4rem;
+    padding: 1rem;
+    color: var(--text-secondary);
+    stroke: currentColor;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .preview-media [hidden],
+  .preview-media .is-hidden {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .post-preview {
+      position: static;
+      width: 100%;
+      height: auto;
+    }
+
+    .preview-media {
+      height: auto;
+    }
   }
 </style>

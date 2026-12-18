@@ -1,0 +1,58 @@
+---
+title: '3D Print Design'
+pubDate: '2024'
+image: '/images/3dprint.webp'
+---
+import ImageWithText from '@/components/examples/ImageWithText.astro'
+import ImageGrid from '@/components/examples/ImageGrid.astro'
+
+<ImageGrid images={[
+  { src: './_assets/3dprint.webp', alt: 'd20' },
+  { src: './_assets/crystal_holder_cad.webp', alt: 'batteryclip' },
+  { src: './_assets/whistle_section.webp', alt: 'whistle' },
+]} />
+I design products meant for 3D printing which allows for rapid prototyping but also requires careful design considerations to account for limitations and weaknesses.
+
+## Prometheum Crystal
+<ImageGrid images={[
+  { src: './_assets/crystal_print_portrait.webp', alt: 'batteryclip' },
+  { src: './_assets/crystal_led_portrait.webp', alt: 'led' },
+  { src: './_assets/crystal_pair.webp', alt: 'crystal pair' },
+]} />
+I created a glowing prometheum crystal power source prop for bartering at a cyberpunk immersive event.
+
+Designing around a glass container, I determined that two AG13 button cell batteries would fit in the neck and provide enough voltage to run a single LED.
+In Fusion 360 I modeled a battery clip with features to build a solderless circuit around it.
+
+The arch on top is designed for both the LED and resistor legs to fit through and bend to lock in and also make electrical connection together.
+The opposite post is for securing the resistor as it bends underneath to make contact with the battery positive.
+The side of the holder is notched to allow the remaining LED leg to pass underneath and contact the battery negative. 
+
+The finishing touches were a small coil of wire to help sell the idea of capturing the crystal's energy and a quick drybrush painting on the base to give it a weathered look.
+
+![](./_assets/crystal_holder.webp)
+
+## D20 Cat Toy
+<ImageGrid images={[
+  { src: './_assets/d20_section.webp', alt: 'section view' },
+  { src: './_assets/d20_prototype.webp', alt: 'prototype' },
+  { src: './_assets/d20_painted.webp', alt: 'painted' },
+]} />
+I designed a cat toy in the shape of a D20 die with an intuitive closure mechanism and support free printing.
+
+I did a lot of prototyping to design a product that is very lightweight so that a cat can easily bat it around while also being sturdy so that it doesn't break apart. The corners are rounded to assist in the ability for the die to roll more easily.
+
+The die opens along a faintly visible seam and is held together with a quick twist tab closure mechanism. The tab ring is printed as a separate piece to eliminate the need for supports and is designed to snap lock into place during assembly. The closure uses a large and small tab so that the assembly can only be put together in one orientation, end stops to restrict the tab travel, and a detent to hold the closed position.
+
+## Whistles
+<ImageGrid images={[
+  { src: './_assets/whistle.webp', alt: 'whistle' },
+  { src: './_assets/whistle_section.webp', alt: 'section view' },
+  { src: './_assets/whistle_layers.webp', alt: 'multi color' },
+  ]} />
+I modeled a compact whistle in the shape of a bic lighter.
+
+Using Fusion 360's parametric modeling abilities I created two chambers and printed several test whistles until I found a model that created reliable whistling. I found out that the chamber length was the most significant factor in changing the frequency so I made a test array and mapped the resulting frequency that it played and finalized on D and C# notes for a discordant beating sound.
+
+Multiple colors can significantly impact the print time so I designed it in such a way that the silver inlay and guard was all one layer. Same for the text and valve printing.
+![](./_assets/whistle_printed.webp)

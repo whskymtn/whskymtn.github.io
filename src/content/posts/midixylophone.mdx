@@ -1,0 +1,20 @@
+---
+title: 'MIDI Xylophone'
+pubDate: '2010'
+image: '/images/xylophone.webp'
+---
+
+![](./_assets/xylophone_close.webp)
+I built a MIDI xylophone along with my senior project partner at Cal Poly Pomona.
+
+## PIC Controller
+![](./_assets/xylophone_controller.webp)
+I programmed a PIC microcontroller to read MIDI inputs and output commands to the solenoid driver board. I was limited to 33 I/O ports so I utilized shift registers to expand 4 of those ports into 32 outputs. Working around the shift registers I utilized interrupts in the code to update the output array which is updated every 18 ms. This allowed for multiple notes to be played at once which is crutial for playing chords.
+
+## Prototyping
+![](./_assets/xylophone_breadboard.webp)
+Starting with a breadboard prototype I included lots of quality of life features such as a display interface, power indicators on each board, and a reset button.
+
+## Presentation
+![](./_assets/xylophone_faire.webp)
+Each note was driven by a solenoid that pulled a wire and swung a mallet onto the xylophone key. The mallet pivot is mounted to an polycarbonate bracket that also has a side lit LED. The LEDs got their own driver board that uses OR gate logic to turn on when either of it's neighbor notes got played.

@@ -1,11 +1,9 @@
 ---
 import '@/styles/global.css'
 import type { PostLayoutProps } from '@/types'
-import FormattedDate from '@/components/widgets/FormattedDate.astro'
 import FootnoteScroll from '@/components/widgets/FootnoteScroll.astro'
 import BaseHead from '@/components/layout/BaseHead.astro'
 import Footer from '@/components/layout/Footer.astro'
-import BackButton from '@/components/ui/BackButton.astro'
 import TableOfContents from '@/components/ui/TableOfContents.astro'
 import GradientMask from '@/components/ui/GradientMask.astro'
 import ImageOptimizer from '@/components/ui/ImageOptimizer.astro'
@@ -16,10 +14,11 @@ import NeoDBCard from '@/components/ui/NeoDBCard.astro'
 import XPOST from '@/components/ui/XPOST.astro'
 import CopyCode from '@/components/ui/CopyCode.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
+import SiteSidebar from '@/components/layout/SiteSidebar.astro'
 
 import { themeConfig } from '@/config'
 
-const { title, pubDate, readingTime, toc = [], contentFeatures = {} } = Astro.props as PostLayoutProps
+const { title, readingTime, toc = [], contentFeatures = {} } = Astro.props as PostLayoutProps
 
 const postSlug = Astro.url.pathname.split('/').filter(Boolean).pop() || ''
 const ogImage = `/open-graph/${postSlug}.png`
@@ -38,30 +37,31 @@ const shouldRenderLinkCard = themeConfig.post.linkCard && contentFeatures.hasLin
     slot="head"
   />
   <div class="post-container">
-    <main>
-      <div class="prose">
-        <GradientMask />
-        <BackButton />
-        {shouldRenderToc && <TableOfContents toc={toc} />}
-        <div class="title">
-          <h1>{title}</h1>
-          <div class="date">
-            <FormattedDate date={pubDate} context="post" />
-            {
-              themeConfig.post.readingTime && readingTime && (
-                <span class="reading-time">
-                  <span class="separator">·</span>
-                  {readingTime.text}
-                </span>
-              )
-            }
+    <div class="site-layout">
+      <SiteSidebar description={themeConfig.site.description}>
+        {shouldRenderToc && <TableOfContents toc={toc} title={title} slot="toc" />}
+      </SiteSidebar>
+      <main>
+        <div class="prose">
+          <GradientMask />
+          <div class="title">
+            <h1>{title}</h1>
+            <div class="post-meta">
+              {
+                themeConfig.post.readingTime && readingTime && (
+                  <span class="reading-time">
+                    {readingTime.text}
+                  </span>
+                )
+              }
+            </div>
           </div>
+          <article class="content">
+            <slot />
+          </article>
         </div>
-        <article class="content">
-          <slot />
-        </article>
-      </div>
-    </main>
+      </main>
+    </div>
     {shouldRenderImageOptimizer && <ImageOptimizer />}
     {contentFeatures.hasFootnotes && <FootnoteScroll />}
     {shouldRenderCopyCode && <CopyCode />}
@@ -81,7 +81,33 @@ const shouldRenderLinkCard = themeConfig.post.linkCard && contentFeatures.hasLin
     flex: 1;
   }
 
-  .post-container main {
+  .site-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1.5fr);
+    gap: 4rem;
+  }
+
+  .site-layout > .site-sidebar {
+    position: sticky;
+  }
+
+  .site-layout > main {
+    min-width: 0;
+  }
+
+  @media (max-width: 768px) {
+    .site-layout {
+      display: block;
+    }
+
+    .site-layout > main {
+      margin-top: 2rem;
+    }
+  }
+
+  .post-container > main {
     flex: 1;
   }
 </style>

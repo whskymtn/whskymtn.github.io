@@ -29,4 +29,5 @@ export interface ContentFeatures {
 // PostList component props interface
 export interface PostListProps {
   posts: CollectionEntry<'posts'>[]
+  mode: 'list' | 'preview'
 }

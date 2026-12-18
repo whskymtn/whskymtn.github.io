@@ -1,0 +1,115 @@
+---
+import About from '@/components/widgets/About.astro'
+import Header from '@/components/layout/Header.astro'
+
+const { description } = Astro.props
+---
+
+<aside class="site-sidebar">
+  <Header />
+  <p class="site-description">{description}</p>
+  <slot name="toc" />
+  <About />
+</aside>
+
+<style>
+  .site-sidebar {
+    min-width: 0;
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+  }
+
+  .site-description {
+    color: var(--text-secondary);
+    margin: 1rem 0 2rem;
+    text-align: center;
+  }
+
+  :global(.site-sidebar > .about) {
+    text-align: center;
+  }
+
+  :global(.site-sidebar > .about .social-links) {
+    justify-content: center;
+  }
+
+  @media (min-width: 769px) {
+    :global(.site-sidebar > .about .social-links) {
+      position: fixed;
+      top: 6rem;
+      right: max(calc((100vw - var(--content-width)) / 2 + 1.5rem), 1.5rem);
+      z-index: 20;
+      justify-content: flex-end;
+    }
+
+    :global(body[data-centered='false'] .site-sidebar > .about .social-links) {
+      right: 1.5rem;
+    }
+  }
+
+  :global(.site-sidebar > *) {
+    transition: opacity 0.2s ease-out;
+  }
+
+  :global(.site-sidebar:hover > *) {
+    opacity: 0.4;
+  }
+
+  :global(.site-sidebar:hover > :is(header, .toc-container, .about):hover),
+  :global(.site-sidebar > header:focus-within) {
+    opacity: 1;
+  }
+
+  :global(.site-sidebar:has(.toc-container) > .about) {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .site-sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      max-height: none;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      width: 100%;
+      background-color: var(--bg);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .site-sidebar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .site-sidebar :global(header),
+    .site-description,
+    .site-sidebar > :global(.about) {
+      flex: 0 0 auto;
+    }
+
+    .site-description {
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .site-sidebar > :global(.about) {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .site-sidebar > :global(.about) :global(.social-links) {
+      position: static;
+      top: auto;
+      right: auto;
+      z-index: auto;
+      justify-content: flex-end;
+    }
+  }
+</style>

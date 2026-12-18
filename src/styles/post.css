@@ -24,17 +24,35 @@
   margin: 0 0 0.375rem 0;
 }
 
-/* Headings (h1-h5)
- Adjust size or spacing below if needed. */
+/* Headings */
 .prose h1,
 .prose h2,
 .prose h3,
 .prose h4,
 .prose h5 {
-  font-size: var(--font-size-m);
   font-weight: var(--font-weight-bold);
-  line-height: 1.75;
-  margin: 3.75em 0 1.75em 0;
+  line-height: 1.35;
+  margin: 3.75em 0 1.25em;
+}
+
+.prose h1 {
+  font-size: 1.5rem;
+}
+
+.prose h2 {
+  font-size: 1.3rem;
+}
+
+.prose h3 {
+  font-size: 1.15rem;
+}
+
+.prose h4 {
+  font-size: var(--font-size-l);
+}
+
+.prose h5 {
+  font-size: var(--font-size-m);
 }
 
 /* Bold text */
@@ -367,20 +385,9 @@
 
 /* Horizontal rule */
 .prose hr {
-  margin: 3.75em 0;
-  height: auto;
-  border: none;
-  background: none;
-  text-align: center;
-  position: relative;
-}
-
-.prose hr::before {
-  content: '***';
-  font-family: var(--mono);
-  color: var(--text-tertiary);
-  font-size: 0.875em;
-  letter-spacing: 0.25em;
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
 }
 
 /* Keyboard input */
