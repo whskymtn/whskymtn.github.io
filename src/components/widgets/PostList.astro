@@ -34,7 +34,6 @@ const initialPost = posts[0]
     data-default-image={defaultPreviewImage}
     data-default-title={initialPost?.data.title || ''}
     aria-live="polite"
-    style={`--preview-width: ${posts.length * 3}rem; --preview-height: ${posts.length * 4}rem`}
   >
     <div class="preview-media">
       <img
@@ -58,76 +57,109 @@ const initialPost = posts[0]
 }
 
 <script>
-  const preview = document.querySelector<HTMLElement>('[data-post-preview]')
-  const previewImage = preview?.querySelector<HTMLImageElement>('img')
-  const previewPlaceholder = preview?.querySelector<SVGElement>('svg')
-  const postList = document.querySelector<HTMLUListElement>('[data-post-list]')
-  const links = postList?.querySelectorAll<HTMLAnchorElement>('[data-preview-image]') || []
-  const defaultImage = preview?.dataset.defaultImage || ''
-  const defaultTitle = preview?.dataset.defaultTitle || ''
-  let previewRequest = 0
+  let previewPositionResizeHandler: (() => void) | undefined
 
-  const showPlaceholder = (request: number) => {
-    if (!previewImage || !previewPlaceholder) return
-
-    previewImage.classList.add('is-fading')
-    window.setTimeout(() => {
-      if (request !== previewRequest) return
-      previewImage.hidden = true
-      previewPlaceholder.classList.remove('is-hidden')
-    }, 180)
-  }
-
-  const setPreview = (image: string, title: string) => {
-    if (!previewImage || !previewPlaceholder) return
-
-    const request = ++previewRequest
-
-    if (!image) {
-      showPlaceholder(request)
-      return
+  const setupPostPreview = () => {
+    if (previewPositionResizeHandler) {
+      window.removeEventListener('resize', previewPositionResizeHandler)
+      previewPositionResizeHandler = undefined
     }
 
-    if (previewImage.getAttribute('src') === image && !previewImage.hidden) {
-      previewImage.alt = `Preview image for ${title}`
-      return
+    const preview = document.querySelector<HTMLElement>('[data-post-preview]')
+    const previewImage = preview?.querySelector<HTMLImageElement>('img')
+    const previewPlaceholder = preview?.querySelector<SVGElement>('svg')
+    const postList = document.querySelector<HTMLUListElement>('[data-post-list]')
+    const homeIntro = document.querySelector<HTMLElement>('.home-intro')
+
+    if (!preview || !previewImage || !previewPlaceholder || !postList || !homeIntro) return
+
+    const links = postList.querySelectorAll<HTMLAnchorElement>('[data-preview-image]')
+    const defaultImage = preview.dataset.defaultImage || ''
+    const defaultTitle = preview.dataset.defaultTitle || ''
+    let previewRequest = 0
+
+    const updatePreviewPosition = () => {
+      if (window.innerWidth <= 768) {
+        preview.style.removeProperty('--preview-offset-y')
+        return
+      }
+
+      preview.style.setProperty('--preview-offset-y', '0px')
+      const introRect = homeIntro.getBoundingClientRect()
+      const introMidpoint = introRect.top + introRect.height / 2
+      const previewTop = preview.getBoundingClientRect().top
+      preview.style.setProperty('--preview-offset-y', `${introMidpoint - previewTop}px`)
     }
 
-    const nextImage = new Image()
-    nextImage.onload = () => {
+    previewPositionResizeHandler = updatePreviewPosition
+    window.addEventListener('resize', updatePreviewPosition)
+    updatePreviewPosition()
+
+    const showPlaceholder = (request: number) => {
       if (request !== previewRequest) return
 
       previewImage.classList.add('is-fading')
       window.setTimeout(() => {
         if (request !== previewRequest) return
-
-        previewImage.src = image
-        previewImage.alt = `Preview image for ${title}`
-        previewImage.hidden = false
-        previewPlaceholder.classList.add('is-hidden')
-        requestAnimationFrame(() => previewImage.classList.remove('is-fading'))
+        previewImage.hidden = true
+        previewPlaceholder.classList.remove('is-hidden')
       }, 180)
     }
-    nextImage.onerror = () => showPlaceholder(request)
-    nextImage.src = image
-  }
 
-  const updatePreview = (link: HTMLAnchorElement) => {
-    setPreview(link.dataset.previewImage || '', link.dataset.previewTitle || '')
-  }
+    const setPreview = (image: string, title: string) => {
+      const request = ++previewRequest
 
-  links.forEach((link) => {
-    link.addEventListener('pointerenter', () => updatePreview(link))
-    link.addEventListener('focus', () => updatePreview(link))
-  })
+      if (!image) {
+        showPlaceholder(request)
+        return
+      }
 
-  postList?.addEventListener('pointerleave', () => setPreview(defaultImage, defaultTitle))
-  postList?.addEventListener('focusout', (event: FocusEvent) => {
-    const nextTarget = event.relatedTarget
-    if (!(nextTarget instanceof Node) || !postList.contains(nextTarget)) {
-      setPreview(defaultImage, defaultTitle)
+      if (previewImage.getAttribute('src') === image && !previewImage.hidden) {
+        previewImage.alt = `Preview image for ${title}`
+        previewImage.classList.remove('is-fading')
+        return
+      }
+
+      previewImage.classList.remove('is-fading')
+
+      const nextImage = new Image()
+      nextImage.onload = () => {
+        if (request !== previewRequest) return
+
+        previewImage.classList.add('is-fading')
+        window.setTimeout(() => {
+          if (request !== previewRequest) return
+
+          previewImage.src = image
+          previewImage.alt = `Preview image for ${title}`
+          previewImage.hidden = false
+          previewPlaceholder.classList.add('is-hidden')
+          requestAnimationFrame(() => previewImage.classList.remove('is-fading'))
+        }, 180)
+      }
+      nextImage.onerror = () => showPlaceholder(request)
+      nextImage.src = image
     }
-  })
+
+    const updatePreview = (link: HTMLAnchorElement) => {
+      setPreview(link.dataset.previewImage || '', link.dataset.previewTitle || '')
+    }
+
+    links.forEach((link) => {
+      link.addEventListener('pointerenter', () => updatePreview(link))
+      link.addEventListener('focus', () => updatePreview(link))
+    })
+
+    postList.addEventListener('pointerleave', () => setPreview(defaultImage, defaultTitle))
+    postList.addEventListener('focusout', (event: FocusEvent) => {
+      const nextTarget = event.relatedTarget
+      if (!(nextTarget instanceof Node) || !postList.contains(nextTarget)) {
+        setPreview(defaultImage, defaultTitle)
+      }
+    })
+  }
+
+  document.addEventListener('astro:page-load', setupPostPreview)
 </script>
 
 <style>
@@ -165,7 +197,7 @@ const initialPost = posts[0]
   }
 
   .post-item {
-    height: 4rem;
+    height: 3rem;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -232,13 +264,14 @@ const initialPost = posts[0]
   .post-preview {
     position: sticky;
     top: 2rem;
-    width: var(--preview-width);
-    height: var(--preview-height);
+    width: 60cqw;
+    height: auto;
+    aspect-ratio: 3 / 4;
     margin: 0;
+    transform: translateY(var(--preview-offset-y, 0px));
   }
 
   .preview-media {
-    aspect-ratio: 3 / 4;
     width: 100%;
     height: 100%;
     display: grid;
@@ -254,6 +287,8 @@ const initialPost = posts[0]
   }
 
   .preview-media img {
+    min-width: 0;
+    min-height: 0;
     object-fit: cover;
     opacity: 1;
     transition: opacity 0.18s ease-out;
@@ -282,12 +317,7 @@ const initialPost = posts[0]
   @media (max-width: 768px) {
     .post-preview {
       position: static;
-      width: 100%;
-      height: auto;
-    }
-
-    .preview-media {
-      height: auto;
+      transform: none;
     }
   }
 </style>

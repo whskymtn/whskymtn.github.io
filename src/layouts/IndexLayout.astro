@@ -73,7 +73,8 @@ const { title, description, home = false } = Astro.props
 
   .home-main {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) 4rem minmax(0, 1fr);
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     grid-template-rows: auto;
     grid-area: content;
     align-content: start;
@@ -88,12 +89,21 @@ const { title, description, home = false } = Astro.props
   }
 
   .home-main > .post-preview {
-    grid-column: 3;
+    grid-column: 2;
   }
 
   @media (min-width: 769px) {
     .site-layout > .site-sidebar {
       position: sticky;
+    }
+
+    .home-main {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .home-main > .post-preview {
+      justify-self: end;
+      align-self: end;
     }
   }
 
@@ -122,8 +132,8 @@ const { title, description, home = false } = Astro.props
 
     .home-layout > .home-main {
       grid-area: content;
-      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
-      column-gap: 1rem;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      column-gap: 0;
       margin-top: 0;
     }
 
@@ -133,20 +143,19 @@ const { title, description, home = false } = Astro.props
     }
 
     .home-main > .home-post-list > ul {
-      height: 100%;
+      height: auto;
     }
 
     .home-main > .home-post-list > ul > li {
-      flex: 1;
-      min-height: 0;
+      flex: 0 0 auto;
     }
 
     .home-main > .home-post-list a {
-      height: 100%;
+      height: auto;
     }
 
     .home-main > .home-post-list .post-item {
-      height: 100%;
+      height: 3rem;
     }
 
     .home-main > .post-preview {
