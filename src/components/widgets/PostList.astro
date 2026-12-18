@@ -57,13 +57,13 @@ const initialPost = posts[0]
 }
 
 <script>
-  let previewPositionResizeHandler: (() => void) | undefined
+  let previewResizeHandler: (() => void) | undefined
   let mobilePreviewInterval: number | undefined
 
   const setupPostPreview = () => {
-    if (previewPositionResizeHandler) {
-      window.removeEventListener('resize', previewPositionResizeHandler)
-      previewPositionResizeHandler = undefined
+    if (previewResizeHandler) {
+      window.removeEventListener('resize', previewResizeHandler)
+      previewResizeHandler = undefined
     }
     if (mobilePreviewInterval !== undefined) {
       window.clearInterval(mobilePreviewInterval)
@@ -74,9 +74,9 @@ const initialPost = posts[0]
     const previewImage = preview?.querySelector<HTMLImageElement>('img')
     const previewPlaceholder = preview?.querySelector<SVGElement>('svg')
     const postList = document.querySelector<HTMLUListElement>('[data-post-list]')
-    const homeIntro = document.querySelector<HTMLElement>('.home-intro')
+    const siteSidebar = document.querySelector<HTMLElement>('.site-sidebar')
 
-    if (!preview || !previewImage || !previewPlaceholder || !postList || !homeIntro) return
+    if (!preview || !previewImage || !previewPlaceholder || !postList || !siteSidebar) return
 
     const links = Array.from(postList.querySelectorAll<HTMLAnchorElement>('[data-preview-image]'))
     const defaultImage = preview.dataset.defaultImage || ''
@@ -94,10 +94,10 @@ const initialPost = posts[0]
       }
 
       preview.style.setProperty('--preview-offset-y', '0px')
-      const introRect = homeIntro.getBoundingClientRect()
-      const introMidpoint = introRect.top + introRect.height / 2
+      const sidebarRect = siteSidebar.getBoundingClientRect()
       const previewTop = preview.getBoundingClientRect().top
-      preview.style.setProperty('--preview-offset-y', `${introMidpoint - previewTop}px`)
+      const sidebarMidpoint = sidebarRect.top + sidebarRect.height / 2
+      preview.style.setProperty('--preview-offset-y', `${sidebarMidpoint - previewTop}px`)
     }
 
     const showPlaceholder = (request: number) => {
@@ -214,11 +214,11 @@ const initialPost = posts[0]
       }
     })
 
-    previewPositionResizeHandler = () => {
+    previewResizeHandler = () => {
       updatePreviewPosition()
       syncMobilePreviewCycle()
     }
-    window.addEventListener('resize', previewPositionResizeHandler)
+    window.addEventListener('resize', previewResizeHandler)
     updatePreviewPosition()
     syncMobilePreviewCycle()
   }

@@ -19,7 +19,6 @@ const { title, description, home = false } = Astro.props
       {
         home ? (
           <>
-            <slot name="home-intro" />
             <main class="page-main home-main">
               <slot name="home-content" />
             </main>
@@ -57,18 +56,13 @@ const { title, description, home = false } = Astro.props
 
   .home-layout {
     grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: 'sidebar intro' 'content content';
+    grid-template-areas: 'sidebar .' 'content content';
     column-gap: 4rem;
     row-gap: 2rem;
   }
 
   .home-layout > .site-sidebar {
     grid-area: sidebar;
-  }
-
-  .home-layout > .home-intro {
-    grid-area: intro;
-    min-width: 0;
   }
 
   .home-main {
@@ -119,26 +113,22 @@ const { title, description, home = false } = Astro.props
     .site-layout.home-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto minmax(0, 1fr);
-      grid-template-areas: 'sidebar' 'intro' 'content';
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: 'sidebar' 'content';
       column-gap: 0;
       row-gap: 1.5rem;
     }
 
-    .home-layout > .home-intro {
-      grid-area: intro;
-      margin-top: 2rem;
-    }
-
     .home-layout > .home-main {
       grid-area: content;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      column-gap: 0;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 1.5rem;
       margin-top: 0;
     }
 
     .home-main > .home-post-list {
       grid-column: 1;
+      grid-row: 2;
       min-height: 0;
     }
 
@@ -159,7 +149,9 @@ const { title, description, home = false } = Astro.props
     }
 
     .home-main > .post-preview {
-      grid-column: 2;
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: center;
     }
   }
 </style>

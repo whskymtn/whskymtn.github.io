@@ -8,9 +8,6 @@ const posts = await getSortedFilteredPosts()
 ---
 
 <IndexLayout title={themeConfig.site.title} description={themeConfig.site.description} home>
-  <section class="home-intro" slot="home-intro">
-    <h1></h1>
-  </section>
   <div class="home-post-list" slot="home-content">
     <PostList posts={posts} mode="list" />
   </div>
