@@ -38,7 +38,7 @@ const shouldRenderLinkCard = themeConfig.post.linkCard && contentFeatures.hasLin
   />
   <div class="post-container">
     <div class="site-layout">
-      <SiteSidebar description={themeConfig.site.description}>
+      <SiteSidebar description={themeConfig.site.description} isPostPage>
         {shouldRenderToc && <TableOfContents toc={toc} title={title} slot="toc" />}
       </SiteSidebar>
       <main>

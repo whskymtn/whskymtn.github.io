@@ -58,11 +58,16 @@ const initialPost = posts[0]
 
 <script>
   let previewPositionResizeHandler: (() => void) | undefined
+  let mobilePreviewInterval: number | undefined
 
   const setupPostPreview = () => {
     if (previewPositionResizeHandler) {
       window.removeEventListener('resize', previewPositionResizeHandler)
       previewPositionResizeHandler = undefined
+    }
+    if (mobilePreviewInterval !== undefined) {
+      window.clearInterval(mobilePreviewInterval)
+      mobilePreviewInterval = undefined
     }
 
     const preview = document.querySelector<HTMLElement>('[data-post-preview]')
@@ -73,10 +78,14 @@ const initialPost = posts[0]
 
     if (!preview || !previewImage || !previewPlaceholder || !postList || !homeIntro) return
 
-    const links = postList.querySelectorAll<HTMLAnchorElement>('[data-preview-image]')
+    const links = Array.from(postList.querySelectorAll<HTMLAnchorElement>('[data-preview-image]'))
     const defaultImage = preview.dataset.defaultImage || ''
     const defaultTitle = preview.dataset.defaultTitle || ''
     let previewRequest = 0
+    let hasUserInteracted = false
+
+    links.forEach((link) => link.classList.remove('is-preview-active'))
+    postList.classList.remove('has-preview-active')
 
     const updatePreviewPosition = () => {
       if (window.innerWidth <= 768) {
@@ -90,10 +99,6 @@ const initialPost = posts[0]
       const previewTop = preview.getBoundingClientRect().top
       preview.style.setProperty('--preview-offset-y', `${introMidpoint - previewTop}px`)
     }
-
-    previewPositionResizeHandler = updatePreviewPosition
-    window.addEventListener('resize', updatePreviewPosition)
-    updatePreviewPosition()
 
     const showPlaceholder = (request: number) => {
       if (request !== previewRequest) return
@@ -141,22 +146,81 @@ const initialPost = posts[0]
       nextImage.src = image
     }
 
+    const setActiveLink = (activeLink: HTMLAnchorElement | null) => {
+      postList.classList.toggle('has-preview-active', activeLink !== null)
+      links.forEach((link) => link.classList.toggle('is-preview-active', link === activeLink))
+    }
+
     const updatePreview = (link: HTMLAnchorElement) => {
       setPreview(link.dataset.previewImage || '', link.dataset.previewTitle || '')
     }
 
+    const stopMobilePreviewCycle = () => {
+      if (mobilePreviewInterval !== undefined) {
+        window.clearInterval(mobilePreviewInterval)
+        mobilePreviewInterval = undefined
+      }
+    }
+
+    const startMobilePreviewCycle = () => {
+      if (mobilePreviewInterval !== undefined || links.length < 2) return
+
+      let index = 0
+      const showNextPreview = () => {
+        const link = links[index]
+        setActiveLink(link)
+        updatePreview(link)
+        index = (index + 1) % links.length
+      }
+
+      showNextPreview()
+      mobilePreviewInterval = window.setInterval(showNextPreview, 3000)
+    }
+
+    const syncMobilePreviewCycle = () => {
+      const isMobile = window.matchMedia('(max-width: 768px)').matches
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const hasPointerOrFocus = postList.matches(':hover') || postList.contains(document.activeElement)
+
+      if (isMobile && !prefersReducedMotion && !hasUserInteracted && !hasPointerOrFocus) {
+        startMobilePreviewCycle()
+      } else {
+        stopMobilePreviewCycle()
+      }
+    }
+
+    const handleUserPreview = (link: HTMLAnchorElement) => {
+      hasUserInteracted = true
+      stopMobilePreviewCycle()
+      setActiveLink(link)
+      updatePreview(link)
+    }
+
     links.forEach((link) => {
-      link.addEventListener('pointerenter', () => updatePreview(link))
-      link.addEventListener('focus', () => updatePreview(link))
+      link.addEventListener('pointerenter', () => handleUserPreview(link))
+      link.addEventListener('focus', () => handleUserPreview(link))
     })
 
-    postList.addEventListener('pointerleave', () => setPreview(defaultImage, defaultTitle))
+    postList.addEventListener('pointerleave', () => {
+      if (window.matchMedia('(max-width: 768px)').matches && !hasUserInteracted) return
+      setActiveLink(null)
+      setPreview(defaultImage, defaultTitle)
+    })
     postList.addEventListener('focusout', (event: FocusEvent) => {
       const nextTarget = event.relatedTarget
       if (!(nextTarget instanceof Node) || !postList.contains(nextTarget)) {
+        setActiveLink(null)
         setPreview(defaultImage, defaultTitle)
       }
     })
+
+    previewPositionResizeHandler = () => {
+      updatePreviewPosition()
+      syncMobilePreviewCycle()
+    }
+    window.addEventListener('resize', previewPositionResizeHandler)
+    updatePreviewPosition()
+    syncMobilePreviewCycle()
   }
 
   document.addEventListener('astro:page-load', setupPostPreview)
@@ -191,6 +255,28 @@ const initialPost = posts[0]
     ul:hover a:hover .divider,
     ul:hover a:hover .dotted-divider {
       background-color: var(--text-tertiary);
+      opacity: 0.75;
+      transform: scaleX(1);
+    }
+  }
+
+  @media (max-width: 768px) {
+    ul.has-preview-active a {
+      opacity: 0.4;
+    }
+
+    ul.has-preview-active a.is-preview-active {
+      opacity: 1;
+    }
+
+    ul.has-preview-active a.is-preview-active .divider {
+      background-color: var(--text-tertiary);
+      opacity: 0.75;
+      transform: scaleX(1);
+    }
+
+    ul.has-preview-active a.is-preview-active .dotted-divider {
+      color: var(--text-tertiary);
       opacity: 0.75;
       transform: scaleX(1);
     }

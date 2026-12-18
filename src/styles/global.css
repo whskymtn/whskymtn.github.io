@@ -5,6 +5,8 @@
   /* Min Content Width */
   --sidebar-width: 10rem;
   --content-width: 25rem;
+  --mobile-sidebar-top: 1rem;
+  --mobile-sidebar-height: 2.5rem;
 
   /* Typography */
   --sans: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -138,9 +140,19 @@ body[data-centered='false'] {
 }
 
 @media (max-width: 768px) {
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--mobile-sidebar-top);
+    background-color: var(--bg);
+    z-index: 99;
+    pointer-events: none;
+  }
+
   body[data-centered='true'],
   body[data-centered='false'] {
-    padding: 4rem 1.35rem 1.35rem;
+    padding: 2rem 1.35rem 1.35rem;
     margin: 0 auto;
   }
 }

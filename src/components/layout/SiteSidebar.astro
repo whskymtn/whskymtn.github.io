@@ -2,10 +2,10 @@
 import About from '@/components/widgets/About.astro'
 import Header from '@/components/layout/Header.astro'
 
-const { description } = Astro.props
+const { description, isPostPage = false } = Astro.props
 ---
 
-<aside class="site-sidebar">
+<aside class:list={['site-sidebar', isPostPage && 'post-page-sidebar']}>
   <Header />
   <p class="site-description">{description}</p>
   <slot name="toc" />
@@ -48,6 +48,14 @@ const { description } = Astro.props
     :global(body[data-centered='false'] .site-sidebar > .about .social-links) {
       right: 1.5rem;
     }
+
+    :global(body .site-sidebar.post-page-sidebar > .about .social-links) {
+      position: static;
+      top: auto;
+      right: auto;
+      z-index: auto;
+      justify-content: center;
+    }
   }
 
   :global(.site-sidebar > *) {
@@ -70,8 +78,9 @@ const { description } = Astro.props
   @media (max-width: 768px) {
     .site-sidebar {
       position: sticky;
-      top: 0;
-      z-index: 10;
+      top: var(--mobile-sidebar-top);
+      z-index: 100;
+      min-height: var(--mobile-sidebar-height);
       max-height: none;
       overflow: visible;
       display: flex;
